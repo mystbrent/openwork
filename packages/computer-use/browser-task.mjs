@@ -186,7 +186,7 @@ function observePage(id, options = {}) {
     /** @type {{ tag: string, role: string | null, name: string, disabled: boolean, sensitive: boolean, required: boolean, readOnly: boolean,
      * type?: string, value?: string, valueTruncated?: boolean, filled?: boolean, valueWithheld?: boolean, checked?: boolean | "mixed", expanded?: boolean, selected?: boolean,
      * multiple?: boolean, options?: { value: string, label: string, selected?: boolean, disabled: boolean }[], optionsTruncated?: boolean,
-     * selectedValues?: string[], valid?: boolean, validationMessage?: string, description?: string }} */
+     * selectedValues?: string[], valid?: boolean, validationMessage?: string, description?: string, href?: string }} */
     const state = {
       tag: element.tagName.toLowerCase(), role: role || (input ? ["checkbox", "radio"].includes(element.type) ? element.type : ["button", "submit", "reset"].includes(element.type) ? "button" : element.type === "search" ? "searchbox" : "textbox" :
         { BUTTON: "button", A: "link", TEXTAREA: "textbox", SELECT: "combobox", H1: "heading", H2: "heading", H3: "heading", H4: "heading", TR: "row", TABLE: "table" }[element.tagName]) ||
@@ -223,6 +223,12 @@ function observePage(id, options = {}) {
     }
     const description = referenced("aria-describedby");
     if (description && !sensitive && !state.valueWithheld && !select) state.description = text(description, 1000);
+    if (element.tagName === "A" && typeof element.href === "string" && !sensitive) {
+      try {
+        const target = new URL(element.href);
+        if (target.protocol === "https:" || target.protocol === "http:") state.href = `${target.origin}${target.pathname}`.slice(0, 500);
+      } catch { /* Not an address. */ }
+    }
     return state;
   };
   // A control keeps its ref while it stays the same kind of control with the
@@ -251,6 +257,7 @@ function observePage(id, options = {}) {
       if (control.optionsTruncated || control.options.length > 50) item.optionsTruncated = true;
     }
     if (control.description) item.description = control.description;
+    if (control.href) item.href = control.href;
     if (!visible) item.offscreen = true;
     return item;
   };
