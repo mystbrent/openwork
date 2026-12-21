@@ -26,6 +26,7 @@ export function unclereachBrowserAgentV1Config() {
     permission: {
       "*": "deny",
       ...Object.fromEntries(UNCLEREACH_BROWSER_TOOLS.map((tool) => [tool, "allow"])),
+      skill: "deny",
     },
   };
 }
@@ -39,6 +40,7 @@ export function unclereachBrowserAgentV2Config() {
     permissions: [
       { action: "*", resource: "*", effect: "deny" as const },
       ...UNCLEREACH_BROWSER_TOOLS.map((action) => ({ action, resource: "*", effect: "allow" as const })),
+      { action: "skill", resource: "*", effect: "deny" as const },
     ],
   };
 }

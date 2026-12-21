@@ -27,6 +27,7 @@ test("v2: the rendered config defines the agent with deny-all then the browser t
   assert.deepEqual(agent.permissions, [
     { action: "*", resource: "*", effect: "deny" },
     ...UNCLEREACH_BROWSER_TOOLS.map((action) => ({ action, resource: "*", effect: "allow" })),
+    { action: "skill", resource: "*", effect: "deny" },
   ]);
   assert.equal(agent.hidden, true);
   // The deny is agent-scoped: nothing global denies everything.
@@ -40,6 +41,14 @@ test("browser tools are allowed by exact name, so an MCP server named browser ge
   for (const tool of UNCLEREACH_BROWSER_TOOLS) assert.ok(!tool.includes("*"));
   const allowedV2 = unclereachBrowserAgentV2Config().permissions.filter((rule) => rule.effect === "allow").map((rule) => rule.action);
   assert.deepEqual(allowedV2, [...UNCLEREACH_BROWSER_TOOLS]);
+});
+
+test("the skill tool is denied by name, after every allow, so no skill loads in a runner session", () => {
+  const v2 = unclereachBrowserAgentV2Config().permissions;
+  assert.deepEqual(v2.at(-1), { action: "skill", resource: "*", effect: "deny" });
+  assert.ok(!v2.some((rule) => rule.action === "skill" && rule.effect === "allow"));
+  const v1 = buildOpenworkRuntimeConfigObjectFromSnapshot({}).agent as Record<string, { permission: Record<string, unknown> }>;
+  assert.equal(v1[UNCLEREACH_BROWSER_AGENT].permission.skill, "deny");
 });
 
 test("v2: the agent is present even in a minimal config, with no global permissions added", () => {
@@ -56,6 +65,7 @@ test("v1: the runtime config defines the agent with deny-all then the browser to
   assert.deepEqual(agent.permission, {
     "*": "deny",
     ...Object.fromEntries(UNCLEREACH_BROWSER_TOOLS.map((tool) => [tool, "allow"])),
+    skill: "deny",
   });
   // The runtime config file is written with sorted keys; the deny must still come first.
   assert.equal(Object.keys(agent.permission).sort()[0], "*");
