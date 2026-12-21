@@ -100,7 +100,7 @@ export function createPage(calls, { url = "https://app.example/login", title = "
   };
   page.context = vm.createContext({ document: page.document, HTMLElement, HTMLInputElement, HTMLTextAreaElement, HTMLSelectElement, HTMLLabelElement, HTMLOptGroupElement,
     getComputedStyle: () => ({ visibility: "visible", display: "block", overflowX: "visible", overflowY: "visible" }),
-    innerWidth: 800, innerHeight: 600, scrollX: 0, scrollY: 0, performance, setTimeout,
+    innerWidth: 800, innerHeight: 600, scrollX: 0, scrollY: 0, performance, setTimeout, URL,
     MutationObserver: class { observe() {} }, Node: { ELEMENT_NODE: 1 }, Event: class { constructor(type) { this.type = type; } } });
   page.input = (label, type, extra = {}) => { const element = new HTMLInputElement(page, { type, "aria-label": label, ...extra.attributes }, extra); page.elements.push(element); return element; };
   page.textarea = (label, extra = {}) => { const element = new HTMLTextAreaElement(page, { "aria-label": label }, extra); page.elements.push(element); return element; };
